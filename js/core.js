@@ -299,10 +299,14 @@
     closeModal: function () {
       var pendingConfirm = this._pendingConfirmResolve;
       this._pendingConfirmResolve = null;
-      this.byId('modalOverlay').classList.add('hidden');
-      var modal = this.byId('modalOverlay').querySelector('.modal');
-      if (modal) modal.classList.remove('modal-sm');
-      this.byId('modalBody').innerHTML = '';
+      var overlay = this.byId('modalOverlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        var modal = overlay.querySelector('.modal');
+        if (modal) modal.classList.remove('modal-sm');
+      }
+      var body = this.byId('modalBody');
+      if (body) body.innerHTML = '';
       this.state.photoBase64 = '';
       if (pendingConfirm) pendingConfirm(false);
     },
@@ -313,10 +317,13 @@
 
     openDatabaseLinks: function () {
       var overlay = this.byId('modalOverlay');
-      var modal = overlay ? overlay.querySelector('.modal') : null;
+      var title = this.byId('modalTitle');
+      var body = this.byId('modalBody');
+      if (!overlay || !title || !body) return;
+      var modal = overlay.querySelector('.modal');
       if (modal) modal.classList.add('modal-sm');
-      this.byId('modalTitle').textContent = 'Database Spreadsheet';
-      this.byId('modalBody').innerHTML =
+      title.textContent = 'Database Spreadsheet';
+      body.innerHTML =
         '<div class="db-links">' +
           '<a class="db-link-card" href="https://docs.google.com/spreadsheets/d/1vTOAQRzLMz5KwLP9zWQLz1QJa0yJTfJsg4WYukJKhVE/edit?usp=sharing" target="_blank" rel="noopener noreferrer">' +
             '<div class="db-link-icon"><i class="ph ph-storefront"></i></div>' +
@@ -329,7 +336,7 @@
             '<i class="ph ph-arrow-square-out db-link-arrow"></i>' +
           '</a>' +
         '</div>';
-      if (overlay) overlay.classList.remove('hidden');
+      overlay.classList.remove('hidden');
     },
 
     confirmDialog: function (opts) {
@@ -341,10 +348,13 @@
       var cancelText = opts.cancelText || 'Batal';
       var danger = opts.danger !== false;
       var overlay = this.byId('modalOverlay');
-      var modal = overlay ? overlay.querySelector('.modal') : null;
+      var titleEl = this.byId('modalTitle');
+      var bodyEl = this.byId('modalBody');
+      if (!overlay || !titleEl || !bodyEl) return Promise.resolve(false);
+      var modal = overlay.querySelector('.modal');
       if (modal) modal.classList.add('modal-sm');
-      this.byId('modalTitle').textContent = title;
-      this.byId('modalBody').innerHTML =
+      titleEl.textContent = title;
+      bodyEl.innerHTML =
         '<div class="confirm-dialog">' +
           '<div class="confirm-main">' +
             '<div class="confirm-icon"><i class="ph ph-warning-circle"></i></div>' +
@@ -385,19 +395,23 @@
     fmtDate: function (iso) {
       if (!iso) return '-';
       try {
-        var d = new Date(iso);
-        if (isNaN(d.getTime())) return String(iso).slice(0, 10);
-        return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        var s = String(iso);
+        var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        var d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(s);
+        if (isNaN(d.getTime())) return s.slice(0, 10);
+        return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
       } catch (e) { return String(iso).slice(0, 10); }
     },
 
     fmtDateTime: function (iso) {
       if (!iso) return '-';
       try {
-        var d = new Date(iso);
-        if (isNaN(d.getTime())) return String(iso);
-        return d.toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
-      } catch (e) { return String(iso); }
+        var s = String(iso);
+        var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        var d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(s);
+        if (isNaN(d.getTime())) return s.slice(0, 10);
+        return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+      } catch (e) { return String(iso).slice(0, 10); }
     }
   };
 

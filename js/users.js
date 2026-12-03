@@ -54,8 +54,9 @@
   };
 
   App.openAddUserModal = function () {
-    this.byId('modalTitle').textContent = 'Tambah User';
-    this.byId('modalBody').innerHTML =
+    var mb=this.byId('modalBody'), mo=this.byId('modalOverlay'), mt=this.byId('modalTitle'); if(!mb||!mo||!mt) return;
+    mt.textContent = 'Tambah User';
+    mb.innerHTML =
       '<form onsubmit="App.handleCreateUser(event)" class="form-grid">' +
       '<div class="form-group col-2"><label for="nu_nama">Nama Lengkap *</label><input id="nu_nama" required minlength="3"></div>' +
       '<div class="form-group"><label for="nu_username">Username *</label><input id="nu_username" required pattern="[a-z0-9_.]{3,30}" placeholder="huruf kecil, angka, _ atau ."></div>' +
@@ -65,7 +66,7 @@
       '<div class="form-group"><label for="nu_status">Status</label><select id="nu_status"><option value="active">active</option><option value="inactive">inactive</option></select></div>' +
       '<div class="form-actions col-2"><button type="button" class="btn btn-ghost" onclick="App.closeModal()">Batal</button><button type="submit" class="btn btn-primary" id="nu_submit">Simpan</button></div>' +
       '</form>';
-    this.byId('modalOverlay').classList.remove('hidden');
+    var _mo=this.byId('modalOverlay'); if(_mo) _mo.classList.remove('hidden');
   };
 
   App.handleCreateUser = function (e) {
@@ -96,8 +97,9 @@
       }
       if (!user) { this.toast('User tidak ditemukan.', 'error'); return; }
       var isSelf = String(user.user_id) === String(this.state.user.user_id);
-      this.byId('modalTitle').textContent = 'Edit User';
-      this.byId('modalBody').innerHTML =
+      var mb=this.byId('modalBody'), mo=this.byId('modalOverlay'), mt=this.byId('modalTitle'); if(!mb||!mo||!mt) return;
+      mt.textContent = 'Edit User';
+      mb.innerHTML =
         '<form onsubmit="App.handleAdminUpdateUser(event)" class="form-grid">' +
         '<input type="hidden" id="eu_id" value="' + this.escapeHTML(user.user_id) + '">' +
         '<div class="form-group col-2"><label for="eu_nama">Nama Lengkap *</label><input id="eu_nama" required minlength="3" value="' + this.escapeHTML(user.nama_lengkap || '') + '"></div>' +
@@ -108,7 +110,7 @@
         '<div class="form-group col-2"><label for="eu_password">Password Baru</label><input id="eu_password" type="password" minlength="8" placeholder="Kosongkan jika tidak diubah"><small class="hint">Isi hanya jika ingin reset password user.</small></div>' +
         '<div class="form-actions col-2"><button type="button" class="btn btn-ghost" onclick="App.closeModal()">Batal</button><button type="submit" class="btn btn-primary" id="eu_submit"><i class="ph ph-floppy-disk"></i><span>Simpan</span></button></div>' +
         '</form>';
-      this.byId('modalOverlay').classList.remove('hidden');
+      var _mo=this.byId('modalOverlay'); if(_mo) _mo.classList.remove('hidden');
     };
 
     App.handleAdminUpdateUser = function (e) {

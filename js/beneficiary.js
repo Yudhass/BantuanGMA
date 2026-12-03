@@ -143,15 +143,16 @@
   App.openImageViewer = function (url, label, meta) {
     if (!url) return;
     var self = this;
-    this.byId('modalTitle').textContent = label || 'Lihat Foto';
+    var mb=this.byId('modalBody'), mo=this.byId('modalOverlay'), mt=this.byId('modalTitle'); if(!mb||!mo||!mt) return;
+    mt.textContent = label || 'Lihat Foto';
     var metaHtml = meta ? '<div style="font-size:.85rem;color:var(--muted)">' + self.escapeHTML(meta) + '</div>' : '';
-    this.byId('modalBody').innerHTML =
+    mb.innerHTML =
       '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:60vh;width:100%">' +
       '<img src="' + self.escapeHTML(url) + '" alt="' + self.escapeHTML(label || 'Foto') + '" style="max-width:100%;max-height:72vh;object-fit:contain;border-radius:12px;border:1px solid var(--line);margin:0 auto;display:block">' +
       metaHtml +
       '<a class="btn btn-outline" href="' + self.escapeHTML(url) + '" target="_blank" rel="noopener">Buka Tab Baru</a>' +
       '</div>';
-    this.byId('modalOverlay').classList.remove('hidden');
+    var _mo=this.byId('modalOverlay'); if(_mo) _mo.classList.remove('hidden');
   };
 
   App.openBeneficiaryDetail = function (moduleKey, id) {
@@ -177,8 +178,9 @@
       return '<div style="display:grid;grid-template-columns:160px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><div style="color:var(--muted);font-size:.85rem">' + label + '</div><div style="white-space:pre-wrap">' + self.escapeHTML(val == null || val === '' ? '-' : String(val)) + '</div></div>';
     };
     var canManageData = !!(this.state.user && (this.state.user.role === 'admin' || this.state.user.role === 'surveyor'));
-    this.byId('modalTitle').textContent = 'Lihat Data - ' + mod.title;
-    this.byId('modalBody').innerHTML =
+    var mb=this.byId('modalBody'), mo=this.byId('modalOverlay'), mt=this.byId('modalTitle'); if(!mb||!mo||!mt) return;
+    mt.textContent = 'Lihat Data - ' + mod.title;
+    mb.innerHTML =
       '<div>' +
       row('ID', record.id) +
       row('Nama', record.nama) +
@@ -198,7 +200,7 @@
       '<div class="form-actions" style="margin-top:12px"><button type="button" class="btn btn-ghost" onclick="App.closeModal()">Tutup</button>' +
       (canManageData ? '<button type="button" class="btn btn-primary" onclick="App.closeModal();App.openBeneficiaryForm(\'' + moduleKey + '\',\'' + self.escapeHTML(record.id) + '\')"><i class="ph ph-pencil-simple"></i><span>Perbarui Data</span></button>' : '') +
       '</div></div>';
-    this.byId('modalOverlay').classList.remove('hidden');
+    var _mo=this.byId('modalOverlay'); if(_mo) _mo.classList.remove('hidden');
   };
 
   App.openBeneficiaryForm = function (moduleKey, id) {
@@ -214,9 +216,10 @@
       }
 
       var tpl = this.byId('beneficiaryFormTemplate');
-      this.byId('modalTitle').textContent = (isEdit ? 'Edit ' : 'Tambah ') + mod.title;
-      this.byId('modalBody').innerHTML = tpl.innerHTML;
-      this.byId('modalOverlay').classList.remove('hidden');
+      var mb=this.byId('modalBody'), mo=this.byId('modalOverlay'), mt=this.byId('modalTitle'); if(!mb||!mo||!mt) return;
+      mt.textContent = (isEdit ? 'Edit ' : 'Tambah ') + mod.title;
+      mb.innerHTML = tpl.innerHTML;
+      mo.classList.remove('hidden');
       this.state.photoBase64 = '';
 
       var layakSelect = this.byId('bf_layak_gma');
@@ -256,10 +259,16 @@
       this.byId('bf_usia').value = age >= 0 ? age : 0;
   };
 
+  App.triggerPhotoPick = function (mode) {
+      var id = mode === 'camera' ? 'bf_foto_camera' : 'bf_foto_file';
+      var input = this.byId(id);
+      if (input) input.click();
+  };
+
   App.handlePhotoSelect = function (e) {
       var self = this;
       var file = e.target.files && e.target.files[0];
-      if (!file) { self.state.photoBase64 = ''; return; }
+      if (!file) { return; }
       if (!file.type.match(/^image\//)) { self.toast('File harus berupa gambar.', 'error'); return; }
       self.showLoading('Memproses foto...');
       this.compressImage(file, 1024, 0.8).then(function (dataUrl) {
@@ -269,6 +278,8 @@
         var phn = self.byId('bf_foto_placeholder_new');
         if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
         if (phn) { phn.classList.add('hidden'); }
+        var cam = self.byId('bf_foto_camera'); if (cam) cam.value = '';
+        var fil = self.byId('bf_foto_file'); if (fil) fil.value = '';
       }).catch(function (err) {
         self.hideLoading();
         self.toast(err.message || 'Gagal memproses foto.', 'error');

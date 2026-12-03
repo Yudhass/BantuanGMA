@@ -179,11 +179,14 @@
           <option value="Layak">Layak</option>
           <option value="Tidak Layak">Tidak Layak</option>
         </select><small class="hint" id="bf_layak_hint">Pilih status kelayakan GMA sesuai hasil verifikasi.</small></div>
-      <div class="form-group col-2"><label for="bf_foto">Foto Penerima (Upload Baru)</label><input type="file"
-          id="bf_foto" accept="image/*" capture="environment" onchange="App.handlePhotoSelect(event)"><small
-          class="hint">Foto dikompres otomatis (maks 1024px, JPEG 0.8). Sistem menyimpan 2 slot: Foto 1 (lebih lama) &
-          Foto 2 (terbaru). Saat update, foto terbaru masuk slot 2; jika slot 2 sudah ada, slot 2 lama pindah ke slot 1
-          dan slot 1 lama dihapus dari Drive.</small>
+      <div class="form-group col-2"><label>Foto Penerima (Upload Baru)</label>
+        <div class="photo-input-actions">
+          <button type="button" class="btn btn-outline" onclick="App.triggerPhotoPick('camera')"><i class="ph ph-camera"></i><span>Ambil Foto</span></button>
+          <button type="button" class="btn btn-outline" onclick="App.triggerPhotoPick('file')"><i class="ph ph-image"></i><span>Pilih dari Penyimpanan</span></button>
+        </div>
+        <input type="file" id="bf_foto_camera" accept="image/*" capture="environment" class="hidden" onchange="App.handlePhotoSelect(event)">
+        <input type="file" id="bf_foto_file" accept="image/*" class="hidden" onchange="App.handlePhotoSelect(event)">
+        <small class="hint">Pilih ambil foto langsung dari kamera atau upload dari penyimpanan. Foto dikompres otomatis (maks 1024px, JPEG 0.8). Sistem menyimpan 2 slot: Foto 1 (lebih lama) & Foto 2 (terbaru).</small>
         <div class="photo-preview-wrap" style="display:flex;gap:12px;flex-wrap:wrap">
           <div>
             <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">Foto 1 (lama)</div><img

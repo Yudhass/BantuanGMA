@@ -35,8 +35,9 @@
         if (this.state.settings[i].setting_key === key) { setting = this.state.settings[i]; break; }
       }
       if (!setting) return;
-      this.byId('modalTitle').textContent = 'Edit Setting';
-      this.byId('modalBody').innerHTML =
+      var mb=this.byId('modalBody'), mo=this.byId('modalOverlay'), mt=this.byId('modalTitle'); if(!mb||!mo||!mt) return;
+      mt.textContent = 'Edit Setting';
+      mb.innerHTML =
         '<form onsubmit="App.saveSetting(event)" class="form-grid">' +
         '<div class="form-group col-2"><label>Key</label><input type="text" id="set_key" value="' + this.escapeHTML(setting.setting_key) + '" readonly></div>' +
         '<div class="form-group col-2"><label>Value</label><textarea id="set_value" rows="3">' + this.escapeHTML(String(setting.setting_value || '')) + '</textarea></div>' +

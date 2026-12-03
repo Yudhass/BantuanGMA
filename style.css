@@ -357,6 +357,8 @@ body.sidebar-open { overflow: hidden; }
 .db-link-card:hover .db-link-arrow { color: var(--primary); }
 
 /* Photo preview */
+.photo-input-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.photo-input-actions .btn { flex: 1 1 180px; }
 .photo-preview-wrap { margin-top: 10px; }
 .photo-preview { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); }
 .photo-placeholder {
