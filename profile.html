@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+  <title>GMA - Sistem Pendataan & Verifikasi Bantuan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-page="users">
+  <div id="app" class="app-shell">
+    <aside id="sidebar" class="sidebar hidden">
+      <div class="sidebar-brand">
+        <img src="logo.avif" alt="GMA" class="brand-logo">
+        <div class="brand-text">
+          <strong>GMA</strong>
+          <span>Pendataan Bantuan</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-link" data-view="dashboard" onclick="App.navigate('dashboard')">
+          <i class="ph ph-squares-four"></i><span>Dashboard</span>
+        </button>
+        <button class="nav-link" data-view="umkm" onclick="App.navigate('umkm')">
+          <i class="ph ph-storefront"></i><span>Data UMKM</span>
+        </button>
+        <button class="nav-link" data-view="living_cost" onclick="App.navigate('living_cost')">
+          <i class="ph ph-house"></i><span>Living Cost</span>
+        </button>
+        <button class="nav-link admin-only" data-view="settings" onclick="App.navigate('settings')">
+          <i class="ph ph-gear"></i><span>Pengaturan</span>
+        </button>
+        <button class="nav-link admin-only" data-view="users" onclick="App.navigate('users')">
+          <i class="ph ph-users"></i><span>Manajemen User</span>
+        </button>
+        <button class="nav-link" data-view="profile" onclick="App.navigate('profile')">
+          <i class="ph ph-user-circle"></i><span>Profil Saya</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebarAvatar">U</div>
+          <div class="user-meta">
+            <div id="sidebarUserName" class="user-name">-</div>
+            <div id="sidebarUserRole" class="user-role">-</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only hidden" onclick="App.toggleSidebar()" aria-label="Menu">
+            <i class="ph ph-list"></i>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">GMA</h1>
+            <p id="pageSubtitle" class="page-subtitle">Sistem Pendataan & Verifikasi Bantuan</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-btn" onclick="App.openDatabaseLinks()" title="Database Spreadsheet" aria-label="Database Spreadsheet">
+            <i class="ph ph-database"></i>
+          </button>
+          <button class="icon-btn" onclick="App.toggleTheme()" title="Ganti tema">
+            <i class="ph ph-moon" id="themeIcon"></i>
+          </button>
+          <button id="logoutBtn" class="icon-btn btn-logout hidden" onclick="App.logout()" title="Keluar"
+            aria-label="Keluar">
+            <i class="ph ph-sign-out"></i>
+          </button>
+          <div id="topbarUser" class="topbar-user hidden">
+            <span id="topbarUserName"></span>
+            <span id="topbarRoleBadge" class="role-badge"></span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+                <section id="view-profile" class="view">
+          <div class="panel" style="max-width:760px">
+            <div class="panel-header">
+              <div>
+                <h2>Profil Saya</h2>
+                <p>Perbarui nama, email, dan password akun Anda.</p>
+              </div>
+            </div>
+            <form id="profileForm" onsubmit="App.handleProfileSave(event)" class="form-grid">
+              <div class="form-group"><label for="pf_user_id">User ID</label><input id="pf_user_id" readonly></div>
+              <div class="form-group"><label for="pf_role">Role</label><input id="pf_role" readonly></div>
+              <div class="form-group col-2"><label for="pf_nama">Nama Lengkap *</label><input id="pf_nama" required minlength="3"></div>
+              <div class="form-group"><label for="pf_username">Username</label><input id="pf_username" readonly></div>
+              <div class="form-group"><label for="pf_email">Email *</label><input id="pf_email" type="email" required></div>
+              <div class="form-group"><label for="pf_status">Status</label><input id="pf_status" readonly></div>
+              <div class="form-group"><label for="pf_last_login">Login Terakhir</label><input id="pf_last_login" readonly></div>
+              <div class="form-group col-2"><label for="pf_current_password">Password Saat Ini</label><input id="pf_current_password" type="password" placeholder="Wajib jika ingin ganti password"><small class="hint">Kosongkan jika tidak ingin mengubah password.</small></div>
+              <div class="form-group col-2"><label for="pf_new_password">Password Baru</label><input id="pf_new_password" type="password" minlength="8" placeholder="Minimal 8 karakter"></div>
+              <div class="form-actions col-2"><button type="submit" class="btn btn-primary" id="pf_saveBtn"><i class="ph ph-floppy-disk"></i><span>Simpan Perubahan</span></button></div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay hidden" onclick="App.closeModalOnOverlay(event)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3><button class="icon-btn" onclick="App.closeModal()"><i class="ph ph-x"></i></button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p id="loadingText">Memproses...</p>
+  </div>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/beneficiary.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/users.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

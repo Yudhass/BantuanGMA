@@ -130,7 +130,7 @@
 
     // ── Navigation / Views ────────────────────────────────────
     pageFile: function (viewName) {
-      var map = { auth: 'login.html', dashboard: 'dashboard.html', umkm: 'umkm.html', living_cost: 'living-cost.html', settings: 'settings.html', users: 'users.html' };
+      var map = { auth: 'login.html', dashboard: 'dashboard.html', umkm: 'umkm.html', living_cost: 'living-cost.html', settings: 'settings.html', users: 'users.html', profile: 'profile.html' };
       return map[viewName] || '';
     },
 
@@ -138,7 +138,7 @@
       var byAttr = document.body && document.body.getAttribute('data-page');
       if (byAttr) return byAttr;
       var file = (location.pathname.split('/').pop() || '').toLowerCase();
-      var byFile = { 'login.html':'auth', 'dashboard.html':'dashboard', 'umkm.html':'umkm', 'living-cost.html':'living_cost', 'settings.html':'settings', 'users.html':'users' };
+      var byFile = { 'login.html':'auth', 'dashboard.html':'dashboard', 'umkm.html':'umkm', 'living-cost.html':'living_cost', 'settings.html':'settings', 'users.html':'users', 'profile.html':'profile' };
       return byFile[file] || '';
     },
 
@@ -175,7 +175,7 @@
 
     renderCurrentPage: function (viewName) {
       viewName = viewName || this.currentPage();
-      var allowed = ['dashboard','umkm','living_cost','settings','users'];
+      var allowed = ['dashboard','umkm','living_cost','settings','users','profile'];
       if (allowed.indexOf(viewName) === -1) {
         console.warn('[renderCurrentPage] unknown page', viewName, 'path=', location.pathname);
         return;
@@ -208,6 +208,9 @@
       } else if (viewName === 'users') {
         this.setPageMeta('Manajemen User', 'Kelola status dan role pengguna');
         if (this.refreshUsers) this.refreshUsers();
+      } else if (viewName === 'profile') {
+        this.setPageMeta('Profil Saya', 'Kelola data akun Anda');
+        if (this.loadMyProfile) this.loadMyProfile();
       }
     },
 
@@ -236,8 +239,8 @@
           '<button class="bottom-nav-link" data-view="dashboard" onclick="App.navigate(\'dashboard\')"><i class="ph ph-squares-four"></i><span>Dashboard</span></button>' +
           '<button class="bottom-nav-link" data-view="umkm" onclick="App.navigate(\'umkm\')"><i class="ph ph-storefront"></i><span>UMKM</span></button>' +
           '<button class="bottom-nav-link" data-view="living_cost" onclick="App.navigate(\'living_cost\')"><i class="ph ph-house"></i><span>Living</span></button>' +
-          '<button class="bottom-nav-link admin-only" data-view="settings" onclick="App.navigate(\'settings\')"><i class="ph ph-gear"></i><span>Setting</span></button>' +
           '<button class="bottom-nav-link admin-only" data-view="users" onclick="App.navigate(\'users\')"><i class="ph ph-users"></i><span>User</span></button>' +
+          '<button class="bottom-nav-link" data-view="profile" onclick="App.navigate(\'profile\')"><i class="ph ph-user-circle"></i><span>Profil</span></button>' +
         '</div>';
       document.body.appendChild(nav);
     },
