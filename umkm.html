@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+  <title>GMA - Sistem Pendataan & Verifikasi Bantuan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-page="umkm">
+  <div id="app" class="app-shell">
+    <aside id="sidebar" class="sidebar hidden">
+      <div class="sidebar-brand">
+        <img src="logo.avif" alt="GMA" class="brand-logo">
+        <div class="brand-text">
+          <strong>GMA</strong>
+          <span>Pendataan Bantuan</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-link" data-view="dashboard" onclick="App.navigate('dashboard')">
+          <i class="ph ph-squares-four"></i><span>Dashboard</span>
+        </button>
+        <button class="nav-link" data-view="umkm" onclick="App.navigate('umkm')">
+          <i class="ph ph-storefront"></i><span>Data UMKM</span>
+        </button>
+        <button class="nav-link" data-view="living_cost" onclick="App.navigate('living_cost')">
+          <i class="ph ph-house"></i><span>Living Cost</span>
+        </button>
+        <button class="nav-link admin-only" data-view="settings" onclick="App.navigate('settings')">
+          <i class="ph ph-gear"></i><span>Pengaturan</span>
+        </button>
+        <button class="nav-link admin-only" data-view="users" onclick="App.navigate('users')">
+          <i class="ph ph-users"></i><span>Manajemen User</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebarAvatar">U</div>
+          <div class="user-meta">
+            <div id="sidebarUserName" class="user-name">-</div>
+            <div id="sidebarUserRole" class="user-role">-</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only hidden" onclick="App.toggleSidebar()" aria-label="Menu">
+            <i class="ph ph-list"></i>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">GMA</h1>
+            <p id="pageSubtitle" class="page-subtitle">Sistem Pendataan & Verifikasi Bantuan</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-btn" onclick="App.openDatabaseLinks()" title="Database Spreadsheet" aria-label="Database Spreadsheet">
+            <i class="ph ph-database"></i>
+          </button>
+          <button class="icon-btn" onclick="App.toggleTheme()" title="Ganti tema">
+            <i class="ph ph-moon" id="themeIcon"></i>
+          </button>
+          <button id="logoutBtn" class="icon-btn btn-logout hidden" onclick="App.logout()" title="Keluar"
+            aria-label="Keluar">
+            <i class="ph ph-sign-out"></i>
+          </button>
+          <div id="topbarUser" class="topbar-user hidden">
+            <span id="topbarUserName"></span>
+            <span id="topbarRoleBadge" class="role-badge"></span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="view-umkm" class="view">
+          <div id="umkmMount"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay hidden" onclick="App.closeModalOnOverlay(event)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3><button class="icon-btn" onclick="App.closeModal()"><i class="ph ph-x"></i></button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p id="loadingText">Memproses...</p>
+  </div>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <template id="beneficiaryTemplate">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="beneficiary-title">Data Penerima</h2>
+          <p class="beneficiary-subtitle">Kelola data penerima bantuan.</p>
+        </div>
+        <div class="header-actions"><button class="btn btn-outline btn-refresh"><i class="ph ph-arrows-clockwise"></i><span>Refresh</span></button><button
+            class="btn btn-primary btn-add"><i class="ph ph-plus"></i><span>Tambah
+              Data</span></button></div>
+      </div>
+      <div class="filters-bar">
+        <div class="search-wrap"><i class="ph ph-magnifying-glass"></i><input type="text"
+            class="filter-search" placeholder="Cari nama atau alamat..."></div><select class="filter-layak">
+          <option value="">Semua Status GMA</option>
+          <option value="Layak">Layak</option>
+          <option value="Tidak Layak">Tidak Layak</option>
+          <option value="Perlu Verifikasi">Perlu Verifikasi</option>
+        </select><select class="filter-usaha">
+          <option value="">Semua Usaha</option>
+          <option value="Ya">Punya Usaha: Ya</option>
+          <option value="Tidak">Punya Usaha: Tidak</option>
+        </select>
+      </div>
+      <div class="table-wrap desktop-only">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Foto Lama</th>
+              <th>Foto Baru</th>
+              <th>ID / Nama</th>
+              <th>Alamat</th>
+              <th>Usia</th>
+              <th>Usaha</th>
+              <th>Status GMA</th>
+              <th>Updated</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="beneficiary-tbody">
+            <tr>
+              <td colspan="9" class="empty-cell">Memuat data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-list mobile-only beneficiary-cards">
+        <div class="empty-card">Memuat data...</div>
+      </div>
+    </div>
+  </template>
+
+  <template id="beneficiaryFormTemplate">
+    <form id="beneficiaryForm" onsubmit="App.handleBeneficiarySubmit(event)" class="form-grid">
+      <input type="hidden" id="bf_id">
+      <div class="form-group col-2"><label for="bf_nama">Nama Lengkap *</label><input type="text" id="bf_nama" required
+          placeholder="Nama sesuai identitas"></div>
+      <div class="form-group col-2"><label for="bf_alamat">Alamat Lengkap *</label><textarea id="bf_alamat" rows="2"
+          required placeholder="RT/RW, Padukuhan/Desa, Kecamatan"></textarea></div>
+      <div class="form-group"><label for="bf_tanggal_lahir">Tanggal Lahir *</label><input type="date"
+          id="bf_tanggal_lahir" required onchange="App.updateAgeFromBirthdate()"></div>
+      <div class="form-group"><label for="bf_usia">Usia (otomatis)</label><input type="number" id="bf_usia" readonly
+          placeholder="0"></div>
+      <div class="form-group"><label for="bf_punya_usaha">Punya Usaha *</label><select id="bf_punya_usaha" required>
+          <option value="">Pilih...</option>
+          <option value="Ya">Ya</option>
+          <option value="Tidak">Tidak</option>
+        </select></div>
+      <div class="form-group"><label for="bf_layak_gma">Status Kelayakan GMA</label><select id="bf_layak_gma">
+          <option value="Perlu Verifikasi">Perlu Verifikasi</option>
+          <option value="Layak">Layak</option>
+          <option value="Tidak Layak">Tidak Layak</option>
+        </select><small class="hint" id="bf_layak_hint">Pilih status kelayakan GMA sesuai hasil verifikasi.</small></div>
+      <div class="form-group col-2"><label for="bf_foto">Foto Penerima (Upload Baru)</label><input type="file"
+          id="bf_foto" accept="image/*" capture="environment" onchange="App.handlePhotoSelect(event)"><small
+          class="hint">Foto dikompres otomatis (maks 1024px, JPEG 0.8). Sistem menyimpan 2 slot: Foto 1 (lebih lama) &
+          Foto 2 (terbaru). Saat update, foto terbaru masuk slot 2; jika slot 2 sudah ada, slot 2 lama pindah ke slot 1
+          dan slot 1 lama dihapus dari Drive.</small>
+        <div class="photo-preview-wrap" style="display:flex;gap:12px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">Foto 1 (lama)</div><img
+              id="bf_foto_preview_1" class="photo-preview hidden" alt="Foto 1">
+            <div id="bf_foto_placeholder_1" class="photo-placeholder">Belum ada</div>
+          </div>
+          <div>
+            <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">Foto 2 (terbaru)</div><img
+              id="bf_foto_preview_2" class="photo-preview hidden" alt="Foto 2">
+            <div id="bf_foto_placeholder_2" class="photo-placeholder">Belum ada</div>
+          </div>
+          <div>
+            <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">Preview Upload</div><img
+              id="bf_foto_preview_new" class="photo-preview hidden" alt="Preview upload baru">
+            <div id="bf_foto_placeholder_new" class="photo-placeholder">Belum dipilih</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group col-2"><label>Log Pembaruan</label>
+        <div id="bf_update_log" class="hint"
+          style="white-space:pre-wrap;max-height:140px;overflow:auto;background:var(--bg-soft);padding:10px;border-radius:8px">
+          -</div>
+      </div>
+      <div class="form-group col-2"><label for="bf_catatan_lainnya">Catatan Lainnya</label><textarea
+          id="bf_catatan_lainnya" rows="2"
+          placeholder="Kondisi rumah, tanggungan keluarga, jenis usaha, dll."></textarea></div>
+      <div class="form-group col-2"><label for="bf_riwayat_bantuan">Riwayat Santunan / Bantuan</label><textarea
+          id="bf_riwayat_bantuan" rows="2" placeholder="Pemprov, PKH, BPNT, BLT, dll."></textarea></div>
+      <div class="form-actions col-2"><button type="button" class="btn btn-ghost"
+          onclick="App.closeModal()">Batal</button><button type="submit" class="btn btn-primary" id="bf_submitBtn"><i class="ph ph-floppy-disk"></i><span>Simpan</span></button></div>
+    </form>
+  </template>
+
+  <script src="config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/beneficiary.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/users.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

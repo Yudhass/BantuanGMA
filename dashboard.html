@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+  <title>GMA - Sistem Pendataan & Verifikasi Bantuan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-page="dashboard">
+  <div id="app" class="app-shell">
+    <aside id="sidebar" class="sidebar hidden">
+      <div class="sidebar-brand">
+        <img src="logo.avif" alt="GMA" class="brand-logo">
+        <div class="brand-text">
+          <strong>GMA</strong>
+          <span>Pendataan Bantuan</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-link" data-view="dashboard" onclick="App.navigate('dashboard')">
+          <i class="ph ph-squares-four"></i><span>Dashboard</span>
+        </button>
+        <button class="nav-link" data-view="umkm" onclick="App.navigate('umkm')">
+          <i class="ph ph-storefront"></i><span>Data UMKM</span>
+        </button>
+        <button class="nav-link" data-view="living_cost" onclick="App.navigate('living_cost')">
+          <i class="ph ph-house"></i><span>Living Cost</span>
+        </button>
+        <button class="nav-link admin-only" data-view="settings" onclick="App.navigate('settings')">
+          <i class="ph ph-gear"></i><span>Pengaturan</span>
+        </button>
+        <button class="nav-link admin-only" data-view="users" onclick="App.navigate('users')">
+          <i class="ph ph-users"></i><span>Manajemen User</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebarAvatar">U</div>
+          <div class="user-meta">
+            <div id="sidebarUserName" class="user-name">-</div>
+            <div id="sidebarUserRole" class="user-role">-</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only hidden" onclick="App.toggleSidebar()" aria-label="Menu">
+            <i class="ph ph-list"></i>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">GMA</h1>
+            <p id="pageSubtitle" class="page-subtitle">Sistem Pendataan & Verifikasi Bantuan</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-btn" onclick="App.openDatabaseLinks()" title="Database Spreadsheet" aria-label="Database Spreadsheet">
+            <i class="ph ph-database"></i>
+          </button>
+          <button class="icon-btn" onclick="App.toggleTheme()" title="Ganti tema">
+            <i class="ph ph-moon" id="themeIcon"></i>
+          </button>
+          <button id="logoutBtn" class="icon-btn btn-logout hidden" onclick="App.logout()" title="Keluar"
+            aria-label="Keluar">
+            <i class="ph ph-sign-out"></i>
+          </button>
+          <div id="topbarUser" class="topbar-user hidden">
+            <span id="topbarUserName"></span>
+            <span id="topbarRoleBadge" class="role-badge"></span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="view-dashboard" class="view">
+          <div class="dashboard-shell">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon bg-blue"><i class="ph ph-storefront"></i></div>
+                <div class="stat-meta"><span class="stat-label">Total UMKM</span><strong class="stat-value"
+                    id="statUmkmTotal">-</strong></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon bg-teal"><i class="ph ph-house"></i></div>
+                <div class="stat-meta"><span class="stat-label">Total Living Cost</span><strong class="stat-value"
+                    id="statLcTotal">-</strong></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon bg-green"><i class="ph ph-seal-check"></i></div>
+                <div class="stat-meta"><span class="stat-label">Layak GMA</span><strong class="stat-value"
+                    id="statLayakTotal">-</strong></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon bg-amber"><i class="ph ph-clock"></i></div>
+                <div class="stat-meta"><span class="stat-label">Perlu Verifikasi</span><strong class="stat-value"
+                    id="statPendingTotal">-</strong></div>
+              </div>
+            </div>
+            <div class="dashboard-grid">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Ringkasan UMKM</h2>
+                    <p>Status kelayakan penerima bantuan UMKM.</p>
+                  </div><button class="btn btn-outline" onclick="App.navigate('umkm')">Buka Modul</button>
+                </div>
+                <div class="summary-bars">
+                  <div class="summary-row"><span>Layak</span><span id="umkmLayakCount">0</span></div>
+                  <div class="bar">
+                    <div class="bar-fill green" id="umkmLayakBar" style="width:0%"></div>
+                  </div>
+                  <div class="summary-row"><span>Tidak Layak</span><span id="umkmTidakLayakCount">0</span></div>
+                  <div class="bar">
+                    <div class="bar-fill red" id="umkmTidakLayakBar" style="width:0%"></div>
+                  </div>
+                  <div class="summary-row"><span>Perlu Verifikasi</span><span id="umkmPendingCount">0</span></div>
+                  <div class="bar">
+                    <div class="bar-fill amber" id="umkmPendingBar" style="width:0%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2>Ringkasan Living Cost</h2>
+                    <p>Status kelayakan penerima bantuan Living Cost.</p>
+                  </div><button class="btn btn-outline" onclick="App.navigate('living_cost')">Buka Modul</button>
+                </div>
+                <div class="summary-bars">
+                  <div class="summary-row"><span>Layak</span><span id="lcLayakCount">0</span></div>
+                  <div class="bar">
+                    <div class="bar-fill green" id="lcLayakBar" style="width:0%"></div>
+                  </div>
+                  <div class="summary-row"><span>Tidak Layak</span><span id="lcTidakLayakCount">0</span></div>
+                  <div class="bar">
+                    <div class="bar-fill red" id="lcTidakLayakBar" style="width:0%"></div>
+                  </div>
+                  <div class="summary-row"><span>Perlu Verifikasi</span><span id="lcPendingCount">0</span></div>
+                  <div class="bar">
+                    <div class="bar-fill amber" id="lcPendingBar" style="width:0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="panel admin-only" id="adminUserSummaryPanel">
+              <div class="panel-header">
+                <div>
+                  <h2>Ringkasan Pengguna</h2>
+                  <p>Statistik akun di Database Master.</p>
+                </div><button class="btn btn-outline" onclick="App.navigate('users')">Kelola User</button>
+              </div>
+              <div class="stats-grid compact">
+                <div class="mini-stat"><span>Total User</span><strong id="statUserTotal">-</strong></div>
+                <div class="mini-stat"><span>Aktif</span><strong id="statUserActive">-</strong></div>
+                <div class="mini-stat"><span>Admin</span><strong id="statUserAdmin">-</strong></div>
+                <div class="mini-stat"><span>Surveyor</span><strong id="statUserSurveyor">-</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay hidden" onclick="App.closeModalOnOverlay(event)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3><button class="icon-btn" onclick="App.closeModal()"><i class="ph ph-x"></i></button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p id="loadingText">Memproses...</p>
+  </div>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/beneficiary.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/users.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

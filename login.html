@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+  <title>GMA - Sistem Pendataan & Verifikasi Bantuan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-page="auth">
+  <div id="app" class="app-shell">
+    <aside id="sidebar" class="sidebar hidden">
+      <div class="sidebar-brand">
+        <img src="logo.avif" alt="GMA" class="brand-logo">
+        <div class="brand-text">
+          <strong>GMA</strong>
+          <span>Pendataan Bantuan</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-link" data-view="dashboard" onclick="App.navigate('dashboard')">
+          <i class="ph ph-squares-four"></i><span>Dashboard</span>
+        </button>
+        <button class="nav-link" data-view="umkm" onclick="App.navigate('umkm')">
+          <i class="ph ph-storefront"></i><span>Data UMKM</span>
+        </button>
+        <button class="nav-link" data-view="living_cost" onclick="App.navigate('living_cost')">
+          <i class="ph ph-house"></i><span>Living Cost</span>
+        </button>
+        <button class="nav-link admin-only" data-view="settings" onclick="App.navigate('settings')">
+          <i class="ph ph-gear"></i><span>Pengaturan</span>
+        </button>
+        <button class="nav-link admin-only" data-view="users" onclick="App.navigate('users')">
+          <i class="ph ph-users"></i><span>Manajemen User</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebarAvatar">U</div>
+          <div class="user-meta">
+            <div id="sidebarUserName" class="user-name">-</div>
+            <div id="sidebarUserRole" class="user-role">-</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only hidden" onclick="App.toggleSidebar()" aria-label="Menu">
+            <i class="ph ph-list"></i>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">GMA</h1>
+            <p id="pageSubtitle" class="page-subtitle">Sistem Pendataan & Verifikasi Bantuan</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+<button class="icon-btn" onclick="App.toggleTheme()" title="Ganti tema">
+            <i class="ph ph-moon" id="themeIcon"></i>
+          </button>
+          <button id="logoutBtn" class="icon-btn btn-logout hidden" onclick="App.logout()" title="Keluar"
+            aria-label="Keluar">
+            <i class="ph ph-sign-out"></i>
+          </button>
+          <div id="topbarUser" class="topbar-user hidden">
+            <span id="topbarUserName"></span>
+            <span id="topbarRoleBadge" class="role-badge"></span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="view-auth" class="view">
+          <div class="auth-shell">
+            <div class="auth-card">
+              <div class="auth-brand">
+                <img src="logo.avif" alt="GMA" class="brand-logo lg">
+                <h2>GMA System</h2>
+                <p>Sistem Pendataan & Verifikasi Bantuan</p>
+              </div>
+              <div class="auth-tabs">
+                <button class="auth-tab active" id="tabLoginBtn" onclick="App.switchAuthTab('login')">Masuk</button>
+                <button class="auth-tab" id="tabRegisterBtn" onclick="App.switchAuthTab('register')">Daftar</button>
+              </div>
+              <form id="loginForm" class="auth-form" onsubmit="App.handleLogin(event)">
+                <div class="form-group">
+                  <label for="loginUsername">Username</label>
+                  <input type="text" id="loginUsername" autocomplete="username" required placeholder="username">
+                </div>
+                <div class="form-group">
+                  <label for="loginPassword">Password</label>
+                  <div class="input-password">
+                    <input type="password" id="loginPassword" autocomplete="current-password" required
+                      placeholder="Password">
+                    <button type="button" class="icon-btn sm" onclick="App.togglePassword('loginPassword', this)"><i class="ph ph-eye"></i></button>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="loginBtn"><i class="ph ph-sign-in"></i><span>Masuk</span></button>
+              </form>
+              <form id="registerForm" class="auth-form hidden" onsubmit="App.handleRegister(event)">
+                <div class="form-group"><label for="regNama">Nama Lengkap</label><input type="text" id="regNama"
+                    required minlength="3" placeholder="Nama lengkap"></div>
+                <div class="form-group"><label for="regUsername">Username</label><input type="text" id="regUsername"
+                    required pattern="[a-z0-9_.]{3,30}" placeholder="huruf kecil, angka, _ atau ."><small
+                    class="hint">3-30 karakter, huruf kecil tanpa spasi.</small></div>
+                <div class="form-group"><label for="regEmail">Email</label><input type="email" id="regEmail" required
+                    placeholder="nama@email.com"></div>
+                <div class="form-group"><label for="regPassword">Password</label>
+                  <div class="input-password"><input type="password" id="regPassword" required minlength="8"
+                      placeholder="Minimal 8 karakter"><button type="button" class="icon-btn sm"
+                      onclick="App.togglePassword('regPassword', this)"><i class="ph ph-eye"></i></button></div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="registerBtn"><i class="ph ph-user-plus"></i><span>Daftar Akun</span></button>
+              </form>
+              <p class="auth-note">Akun baru otomatis berperan sebagai <strong>surveyor</strong>. Admin pertama dibuat
+                otomatis saat registrasi pertama.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay hidden" onclick="App.closeModalOnOverlay(event)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3><button class="icon-btn" onclick="App.closeModal()"><i class="ph ph-x"></i></button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p id="loadingText">Memproses...</p>
+  </div>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/beneficiary.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/users.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
