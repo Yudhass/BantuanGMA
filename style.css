@@ -129,6 +129,7 @@ body.sidebar-open { overflow: hidden; }
 }
 [data-theme="dark"] .topbar { background: rgba(11,18,32,0.85); }
 .topbar-left { display: flex; align-items: center; gap: 12px; }
+.topbar-logo { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex-shrink: 0; box-shadow: var(--shadow); }
 .page-title { margin: 0; font-size: 1.25rem; line-height: 1.2; }
 .page-subtitle { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
 .topbar-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
